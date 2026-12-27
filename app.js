@@ -1,5 +1,5 @@
-const GH_OWNER = "mengf3569-debug";
-const GH_REPO = "money-os-portfolio";
+const GH_OWNER = "fangyudesign";
+const GH_REPO = "mfyportfolio";
 const GH_BRANCH = "main";
 const DRAFT_KEY = "money-os-portfolio-draft-v5";
 const TOKEN_KEY = "money-os-portfolio-token";
@@ -12,7 +12,7 @@ const jumpTabs = document.querySelector("#jump-tabs");
 const MONEY_OS_JUMPS = [
   { label: "设计规范网站", href: "design-spec/index.html#/language" },
   { label: "可交互demo", href: "http://127.0.0.1:6006/" },
-  { label: "github代码仓", href: "https://github.com/mengf3569-debug/MoneyOS" }
+  { label: "github代码仓", href: "https://github.com/fangyudesign/MoneyOS" }
 ];
 const meter = document.querySelector("#meter");
 const zoom = document.querySelector("#zoom");
