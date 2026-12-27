@@ -20,8 +20,10 @@ body {
 }
 
 .bar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -32,6 +34,21 @@ body {
   background: rgba(243, 240, 232, 0.9);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(14px);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-bar-hidden .bar {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+body:not(.is-fullpage):not(.is-bleed) {
+  padding-top: var(--bar);
+  transition: padding-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-bar-hidden:not(.is-fullpage):not(.is-bleed) {
+  padding-top: 0;
 }
 
 .tabs {
@@ -229,6 +246,10 @@ body.is-fullpage.is-editing .bar {
   border-bottom-color: var(--line);
 }
 
+body.is-fullpage.is-editing {
+  padding-top: 0;
+}
+
 body.is-fullpage.is-editing main {
   height: auto;
   min-height: calc(100dvh - var(--bar));
@@ -244,6 +265,79 @@ body.is-fullpage.is-editing .board {
   min-height: calc(100dvh - var(--bar) - 120px);
   border-radius: 16px;
   box-shadow: 0 18px 50px rgba(40, 32, 20, 0.08);
+}
+
+body.is-bleed {
+  overflow-x: hidden;
+  background: #05080a;
+  color: #f3f0e8;
+}
+
+body.is-bleed .bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(5, 8, 10, 0.88);
+  border-bottom-color: rgba(243, 240, 232, 0.12);
+  color: #f3f0e8;
+}
+
+body.is-bleed .meter {
+  background: rgba(243, 240, 232, 0.16);
+}
+
+body.is-bleed .edit-toggle {
+  border-color: #f3f0e8;
+  background: #f3f0e8;
+  color: #141311;
+}
+
+body.is-bleed .rail[hidden] {
+  display: none !important;
+}
+
+body.is-bleed main {
+  width: 100%;
+  margin: 0;
+  padding: var(--bar) 0 0;
+  gap: 0;
+  transition: padding-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-bleed.is-bar-hidden main {
+  padding-top: 0;
+}
+
+body.is-bleed .chapter {
+  scroll-margin-top: var(--bar);
+}
+
+body.is-bleed .board {
+  border-radius: 0;
+  box-shadow: none;
+  background: #05080a;
+}
+
+body.is-bleed .board img,
+body.is-bleed .board-video {
+  width: 100%;
+  height: auto;
+  background: #05080a;
+}
+
+.board-stage {
+  position: relative;
+  width: 100%;
+}
+
+.board-hotspot {
+  position: absolute;
+  display: block;
+  object-fit: fill;
+  background: transparent;
+  border-radius: 5.833% / 2.692%;
+  pointer-events: none;
 }
 
 .about-slide {
@@ -391,6 +485,37 @@ body.is-fullpage.is-editing .board {
     drop-shadow(0 0 28px rgba(255, 250, 243, 0.18));
 }
 
+/* 波形以下黑色画布上的手绘插画（对齐参考截图位置） */
+.about-illusts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1180 / var(--about-h) * 100%);
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.about-illust {
+  position: absolute;
+  display: block;
+  height: auto;
+  user-select: none;
+}
+
+.about-illust-yellow {
+  left: calc(120 / var(--about-w) * 100%);
+  top: calc(40 / 1120 * 100%);
+  width: calc(320 / var(--about-w) * 100%);
+}
+
+.about-illust-purple {
+  left: calc(980 / var(--about-w) * 100%);
+  top: calc(20 / 1120 * 100%);
+  width: calc(520 / var(--about-w) * 100%);
+}
+
 .meter {
   position: relative;
   z-index: 0;
@@ -441,6 +566,11 @@ body.is-editing .edit-toggle {
   flex-direction: column;
   gap: 2px;
   width: 168px;
+  transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-bar-hidden .rail {
+  top: 12px;
 }
 
 .rail-dot {
@@ -482,6 +612,41 @@ body.is-editing .edit-toggle {
   font-weight: 650;
 }
 
+.jump-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: min(1180px, calc(100% - 220px));
+  margin: 20px 32px 0 200px;
+}
+
+.jump-tabs[hidden] {
+  display: none;
+}
+
+.jump-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: #fffaf3;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+
+.jump-tab:hover,
+.jump-tab:focus-visible {
+  background: var(--ink);
+  color: #fff;
+  outline: none;
+}
+
 main {
   width: min(1180px, calc(100% - 220px));
   margin: 0 32px 0 200px;
@@ -494,6 +659,10 @@ main {
 .chapter {
   margin: 0;
   scroll-margin-top: calc(var(--bar) + 16px);
+}
+
+body.has-money-jumps #workflow {
+  scroll-margin-top: calc(var(--bar) + 20px + 44px + 28px);
 }
 
 .chapter-head {
@@ -827,6 +996,16 @@ body.is-editing main {
     padding: 20px 16px 320px;
   }
 
+  body.is-bleed main {
+    width: 100%;
+    margin: 0;
+    padding: var(--bar) 0 0;
+  }
+
+  body.is-bleed.is-bar-hidden main {
+    padding-top: 0;
+  }
+
   .about-stage {
     aspect-ratio: auto;
     min-height: calc((100dvh - var(--bar)) * 1.85);
@@ -835,6 +1014,28 @@ body.is-editing main {
     align-items: stretch;
     padding: 18% 5% 48%;
     gap: 18px;
+  }
+
+  .about-illusts {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    min-height: 52vw;
+    margin-top: -8%;
+  }
+
+  .about-illust-yellow {
+    left: 6%;
+    top: 4%;
+    width: 38%;
+  }
+
+  .about-illust-purple {
+    left: 42%;
+    top: 2%;
+    width: 54%;
   }
 
   .about-wave {
@@ -920,6 +1121,11 @@ body.is-editing main {
     overflow-x: auto;
     background: rgba(243, 240, 232, 0.94);
     border-bottom: 1px solid var(--line);
+    transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.is-bar-hidden .rail {
+    top: 0;
   }
 
   .rail-dot {
@@ -934,6 +1140,18 @@ body.is-editing main {
     flex: 0 0 auto;
     white-space: nowrap;
     padding: 8px 12px 12px;
+  }
+
+  .jump-tabs {
+    width: auto;
+    margin: 12px 16px 0;
+    gap: 8px;
+  }
+
+  .jump-tab {
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 12px;
   }
 
   main {
@@ -959,6 +1177,10 @@ body.is-editing main {
 
   .chapter { scroll-margin-top: 112px; }
 
+  body.has-money-jumps #workflow {
+    scroll-margin-top: 190px;
+  }
+
   .chapter-head {
     flex-wrap: wrap;
     gap: 6px 12px;
@@ -976,6 +1198,10 @@ body.is-editing main {
   .rail-dot,
   .rail a,
   .flip-box-trigger,
-  .flip-box-cube { transition: none; }
+  .flip-box-cube,
+  .bar,
+  .rail,
+  body,
+  body.is-bleed main { transition: none; }
 
 }

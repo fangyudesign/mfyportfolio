@@ -1,13 +1,19 @@
 const GH_OWNER = "mengf3569-debug";
 const GH_REPO = "money-os-portfolio";
 const GH_BRANCH = "main";
-const DRAFT_KEY = "money-os-portfolio-draft-v3";
+const DRAFT_KEY = "money-os-portfolio-draft-v5";
 const TOKEN_KEY = "money-os-portfolio-token";
 const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
 
 const rail = document.querySelector("#rail");
 const story = document.querySelector("#story");
 const tabs = document.querySelector("#tabs");
+const jumpTabs = document.querySelector("#jump-tabs");
+const MONEY_OS_JUMPS = [
+  { label: "设计规范网站", href: "http://127.0.0.1:8767/index.html#/language" },
+  { label: "可交互demo", href: "http://127.0.0.1:6006/" },
+  { label: "github代码仓", href: "https://github.com/mengf3569-debug/MoneyOS" }
+];
 const meter = document.querySelector("#meter");
 const zoom = document.querySelector("#zoom");
 const zoomImg = document.querySelector("#zoom-img");
@@ -30,7 +36,8 @@ const state = {
   hashTimer: 0,
   pendingId: null,
   pendingTimer: 0,
-  uploads: new Map()
+  uploads: new Map(),
+  lastScrollY: 0
 };
 
 function padNum(index) {
@@ -75,6 +82,11 @@ function setStatus(message, kind = "") {
   editorStatus.dataset.kind = kind;
 }
 
+function normalizeLayout(layout) {
+  if (layout === "fullpage" || layout === "bleed") return layout;
+  return "scroll";
+}
+
 function normalizeContent(raw) {
   if (raw?.projects?.length) {
     return {
@@ -82,7 +94,7 @@ function normalizeContent(raw) {
       projects: raw.projects.map((project) => ({
         id: project.id,
         name: project.name || project.id,
-        layout: project.layout === "fullpage" ? "fullpage" : "scroll",
+        layout: normalizeLayout(project.layout),
         chapters: Array.isArray(project.chapters) ? project.chapters : []
       }))
     };
@@ -117,7 +129,7 @@ function normalizeContent(raw) {
       {
         id: "gallery-agent",
         name: "图库agent",
-        layout: "scroll",
+        layout: "bleed",
         chapters: [
           {
             id: "intro",
@@ -157,7 +169,7 @@ function serializeContent() {
     projects: state.content.projects.map((project) => ({
       id: project.id,
       name: project.name,
-      layout: project.layout === "fullpage" ? "fullpage" : "scroll",
+      layout: normalizeLayout(project.layout),
       chapters: (project.id === state.projectId ? state.chapters : project.chapters).map(serializeChapter)
     }))
   };
@@ -165,6 +177,95 @@ function serializeContent() {
 
 function isFullpage() {
   return currentProject()?.layout === "fullpage";
+}
+
+function isBleed() {
+  return currentProject()?.layout === "bleed";
+}
+
+const GALLERY_BOARD_SIZE = { width: 3840, height: 34126 };
+const GALLERY_VIDEO_OVERLAYS = [
+  {
+    src: "boards/gallery-xiutu-loading.mp4",
+    label: "修图智能体加载动效",
+    x: 604,
+    y: 22476,
+    width: 720,
+    height: 1560
+  },
+  {
+    src: "boards/gallery-xiutu-guide.mp4",
+    label: "修图智能体首次进入引导动效",
+    x: 1556,
+    y: 22476,
+    width: 720,
+    height: 1560
+  },
+  {
+    src: "boards/gallery-yiju-loading.mp4",
+    label: "一句话成片加载动效",
+    x: 2516,
+    y: 22476,
+    width: 720,
+    height: 1560
+  }
+];
+
+function createGalleryVideoOverlay(spec) {
+  const video = document.createElement("video");
+  video.className = "board-hotspot";
+  video.src = assetUrl(spec.src);
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.preload = "auto";
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.setAttribute("aria-label", spec.label);
+  video.style.left = `${(spec.x / GALLERY_BOARD_SIZE.width) * 100}%`;
+  video.style.top = `${(spec.y / GALLERY_BOARD_SIZE.height) * 100}%`;
+  video.style.width = `${(spec.width / GALLERY_BOARD_SIZE.width) * 100}%`;
+  video.style.height = `${(spec.height / GALLERY_BOARD_SIZE.height) * 100}%`;
+  return video;
+}
+
+function mountGalleryVideoOverlays(stage, chapter) {
+  if (!isBleed() || currentProject()?.id !== "gallery-agent") return;
+  const videos = GALLERY_VIDEO_OVERLAYS.map((spec) => {
+    const video = createGalleryVideoOverlay(spec);
+    stage.append(video);
+    return video;
+  });
+  chapter.overlayVideos = videos;
+
+  const playVisible = () => {
+    for (const video of videos) {
+      const rect = video.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      if (visible) video.play().catch(() => {});
+      else video.pause();
+    }
+  };
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const video = entry.target;
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    }, { threshold: 0.2 });
+    videos.forEach((video) => observer.observe(video));
+  } else {
+    playVisible();
+    window.addEventListener("scroll", playVisible, { passive: true });
+  }
+}
+
+function isImmersive() {
+  return isFullpage() || isBleed();
 }
 
 function renderAboutSlide(chapter) {
@@ -203,8 +304,13 @@ function renderAboutSlide(chapter) {
         </div>
         <img class="about-wordmark" src="assets/about/portfolio-word.png" alt="Portfolio" />
       </div>
+      <div class="about-illusts" aria-hidden="true">
+        <img class="about-illust about-illust-yellow" src="assets/about/illust-yellow.png" alt="" />
+        <img class="about-illust about-illust-purple" src="assets/about/illust-purple.png" alt="" />
+      </div>
     </div>
   `;
+
   section.append(slide);
   return section;
 }
@@ -260,16 +366,50 @@ function selectProject(projectId, { resetHash = false } = {}) {
     jumpTo(first, false);
     setActive(first);
   }
+  document.body.classList.remove("is-bar-hidden");
+  state.lastScrollY = window.scrollY;
+}
+
+function applyPublishedLayouts(content, published) {
+  for (const project of content.projects) {
+    const source = published.projects.find((item) => item.id === project.id);
+    if (source?.layout) project.layout = source.layout;
+  }
+}
+
+function fillMissingMedia(content, published) {
+  for (const project of content.projects) {
+    const source = published.projects.find((item) => item.id === project.id);
+    if (!source) continue;
+    for (const chapter of project.chapters) {
+      const match = source.chapters.find((item) => item.id === chapter.id);
+      if (!match) continue;
+      if (!chapter.image && match.image) {
+        chapter.image = match.image;
+        if (!chapter.caption || chapter.caption.includes("点击右上角「编辑」")) chapter.caption = match.caption;
+        if (chapter.note === "在这里介绍图库agent") chapter.note = match.note;
+      }
+      if (!chapter.video && match.video) chapter.video = match.video;
+    }
+  }
 }
 
 async function loadContent() {
   const draft = loadDraft();
+  let published = null;
+  try {
+    const response = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" });
+    if (response.ok) published = normalizeContent(await response.json());
+  } catch {}
   if (draft?.content) {
     state.content = normalizeContent(draft.content);
+    if (published) {
+      applyPublishedLayouts(state.content, published);
+      fillMissingMedia(state.content, published);
+    }
   } else {
-    const response = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("无法读取 content.json");
-    state.content = normalizeContent(await response.json());
+    if (!published) throw new Error("无法读取 content.json");
+    state.content = published;
   }
 
   const wanted = readProjectParam() || draft?.projectId || state.content.projects[0].id;
@@ -287,6 +427,24 @@ function pageTitle(chapter) {
 }
 
 const TAB_FLIP_COLORS = ["#9685f7", "#ffe71c", "#ff5598", "#fe2902", "#7c6ae8"];
+
+function renderJumpTabs() {
+  if (!jumpTabs) return;
+  const show = state.projectId === "money-os";
+  jumpTabs.hidden = !show;
+  document.body.classList.toggle("has-money-jumps", show);
+  jumpTabs.replaceChildren();
+  if (!show) return;
+  MONEY_OS_JUMPS.forEach((item) => {
+    const link = document.createElement("a");
+    link.className = "jump-tab";
+    link.href = item.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.label;
+    jumpTabs.append(link);
+  });
+}
 
 function renderTabs() {
   tabs.replaceChildren();
@@ -341,17 +499,20 @@ function render() {
   projectNameInput.value = currentProject()?.name || "";
   document.body.classList.toggle("is-editing", state.editing);
   document.body.classList.toggle("is-fullpage", isFullpage());
+  document.body.classList.toggle("is-bleed", isBleed() && !state.editing);
+  if (state.editing) document.body.classList.remove("is-bar-hidden");
   editor.hidden = !state.editing;
   editToggle.textContent = state.editing ? "预览" : "编辑";
   editToggle.setAttribute("aria-pressed", String(state.editing));
 
   renderTabs();
+  renderJumpTabs();
   rail.replaceChildren();
   story.replaceChildren();
   chapterList.replaceChildren();
-  rail.hidden = isFullpage() && !state.editing;
+  rail.hidden = isImmersive() && !state.editing;
 
-  if (!isFullpage() || state.editing) {
+  if (!isImmersive() || state.editing) {
     const railDot = document.createElement("span");
     railDot.className = "rail-dot";
     railDot.setAttribute("aria-hidden", "true");
@@ -361,7 +522,7 @@ function render() {
   state.chapters.forEach((chapter, index) => {
     chapter.media = null;
 
-    if (!isFullpage() || state.editing) {
+    if (!isImmersive() || state.editing) {
       const link = document.createElement("a");
       link.href = `#${chapter.id}`;
       link.textContent = chapter.title || chapter.num;
@@ -407,11 +568,13 @@ function render() {
       figure.append(video);
       chapter.media = video;
     } else if (chapter.image) {
-      if (state.editing) {
+      const stage = document.createElement("div");
+      stage.className = "board-stage";
+      if (state.editing || isBleed()) {
         const img = document.createElement("img");
         img.src = assetUrl(chapter.image);
         img.alt = chapter.title || "";
-        figure.append(img);
+        stage.append(img);
       } else {
         const opener = document.createElement("button");
         opener.type = "button";
@@ -422,8 +585,10 @@ function render() {
         img.alt = "";
         opener.append(img);
         opener.addEventListener("click", () => openZoom(img, `${chapter.num} ${chapter.title}`));
-        figure.append(opener);
+        stage.append(opener);
       }
+      mountGalleryVideoOverlays(stage, chapter);
+      figure.append(stage);
     } else {
       const empty = document.createElement("div");
       empty.className = "board-empty";
@@ -620,7 +785,8 @@ function assetUrl(path) {
   if (/^(blob:|data:|https?:)/i.test(path)) return path;
   const preview = state.uploads.get(`preview:${path}`);
   if (preview) return preview;
-  return path;
+  if (path.includes("?")) return path;
+  return `${path}?v=45`;
 }
 
 function moveChapter(index, delta) {
@@ -746,8 +912,25 @@ function goTo(id) {
   setActive(id);
 }
 
+function updateBarVisibility() {
+  const y = window.scrollY;
+  const delta = y - state.lastScrollY;
+  state.lastScrollY = y;
+  if (state.editing) {
+    document.body.classList.remove("is-bar-hidden");
+    return;
+  }
+  if (y <= 24) {
+    document.body.classList.remove("is-bar-hidden");
+    return;
+  }
+  if (delta > 8) document.body.classList.add("is-bar-hidden");
+  else if (delta < -8) document.body.classList.remove("is-bar-hidden");
+}
+
 function updateFromScroll() {
   state.ticking = false;
+  updateBarVisibility();
   if (zoom.open) return;
   if (!state.chapters.length) return;
   const line = alignedTop() + 24;
@@ -933,6 +1116,7 @@ window.addEventListener("keydown", (event) => {
 loadContent()
   .then(() => {
     render();
+    state.lastScrollY = window.scrollY;
   })
   .catch((error) => {
     story.innerHTML = `<p class="boot-error">加载失败：${error.message}</p>`;
