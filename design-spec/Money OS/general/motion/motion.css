@@ -1,0 +1,593 @@
+/**
+ * Money OS motion packages (≤10).
+ * Spec: Money OS/general/motion/<id>/<id>.md|json
+ */
+
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --motion-press-snappy-duration: 120ms;
+  --motion-press-snappy-easing: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --motion-press-snappy-scale: 0.96;
+
+  --motion-press-fade-duration: 100ms;
+  --motion-press-fade-disabled-duration: 160ms;
+  --motion-press-fade-opacity: 0.72;
+  --motion-press-fade-disabled-opacity: 0.4;
+
+  --motion-control-snap-duration: 180ms;
+  --motion-control-snap-easing: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+
+  --motion-feedback-shake-duration: 420ms;
+
+  --motion-overlay-scrim-duration: 220ms;
+  --motion-overlay-content-duration: 280ms;
+  --motion-overlay-content-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-overlay-exit-duration: 160ms;
+
+  --motion-sheet-duration: 360ms;
+  --motion-sheet-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --motion-toast-enter-duration: 280ms;
+  --motion-toast-exit-duration: 160ms;
+  --motion-toast-enter-easing: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --motion-stagger-item-duration: 320ms;
+  --motion-stagger-item-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-stagger-interval: 40ms;
+
+  --motion-fade-through-duration: 200ms;
+
+  --motion-layout-morph-duration: 240ms;
+  --motion-layout-morph-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-layout-tick-duration: 360ms;
+}
+
+/* 1. press-snappy */
+.mos-motion-press-snappy {
+  transition:
+    transform var(--motion-press-snappy-duration) var(--motion-press-snappy-easing),
+    filter var(--motion-press-snappy-duration) ease;
+  will-change: transform;
+}
+
+.mos-motion-press-snappy:active:not(:disabled) {
+  transform: scale(var(--motion-press-snappy-scale));
+  filter: brightness(0.96);
+}
+
+/* 2. press-fade */
+.mos-motion-press-fade {
+  transition: opacity var(--motion-press-fade-duration) ease;
+}
+
+.mos-motion-press-fade:active:not(:disabled) {
+  opacity: var(--motion-press-fade-opacity);
+}
+
+.mos-motion-press-fade.is-dim,
+.mos-motion-press-fade-dim.is-dim {
+  opacity: var(--motion-press-fade-disabled-opacity);
+  pointer-events: none;
+  transition: opacity var(--motion-press-fade-disabled-duration) ease;
+}
+
+/* 3. control-snap */
+.mos-motion-control-snap.mos-switch .mos-switch__knob {
+  transition: transform var(--motion-control-snap-duration) var(--motion-control-snap-easing);
+}
+
+.mos-motion-control-snap.mos-switch:active:not(:disabled) .mos-switch__knob {
+  transform: scale(0.92);
+}
+
+.mos-motion-control-snap.mos-switch.mos-switch--on:active:not(:disabled) .mos-switch__knob {
+  transform: translateX(20px) scale(0.92);
+}
+
+.mos-motion-control-snap.mos-check {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--motion-control-snap-easing);
+}
+
+.mos-motion-control-snap.mos-check svg {
+  transform: scale(0.4);
+  opacity: 0;
+  transition:
+    transform var(--motion-control-snap-duration) var(--motion-control-snap-easing),
+    opacity 140ms ease;
+}
+
+.mos-motion-control-snap.mos-check.mos-check--active svg {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.mos-motion-control-snap.mos-check:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+/* 4. feedback-shake */
+.mos-motion-feedback-shake {
+  animation: mos-motion-feedback-shake var(--motion-feedback-shake-duration)
+    cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes mos-motion-feedback-shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+/* 5. overlay-enter — host only (not leaf Dialog/Mask/MenuBg) */
+.mos-motion-overlay-enter:not(.mos-dialog):not(.mos-mask):not(.mos-menubg) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.mos-motion-overlay-enter:not(.mos-dialog):not(.mos-mask):not(.mos-menubg).is-open {
+  pointer-events: auto;
+}
+
+.mos-motion-overlay-enter__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--mask);
+  opacity: 0;
+  transition: opacity var(--motion-overlay-scrim-duration) ease;
+}
+
+.mos-motion-overlay-enter.is-open .mos-motion-overlay-enter__scrim {
+  opacity: 1;
+}
+
+.mos-motion-overlay-enter__content {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(12px) scale(0.94);
+  transition:
+    opacity var(--motion-overlay-content-duration) var(--motion-overlay-content-easing),
+    transform var(--motion-overlay-content-duration) var(--motion-overlay-content-easing);
+}
+
+.mos-motion-overlay-enter.is-open .mos-motion-overlay-enter__content {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mos-motion-overlay-enter.is-closing .mos-motion-overlay-enter__content {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition-duration: var(--motion-overlay-exit-duration);
+}
+
+/* 6. sheet-present — host only (not leaf Bindsheet) */
+.mos-motion-sheet-present:not(.mos-bindsheet) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mos-motion-sheet-present:not(.mos-bindsheet).is-open {
+  pointer-events: auto;
+}
+
+.mos-motion-sheet-present__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--mask);
+  opacity: 0;
+  transition: opacity var(--motion-overlay-scrim-duration) ease;
+  pointer-events: auto;
+}
+
+.mos-motion-sheet-present.is-open .mos-motion-sheet-present__scrim {
+  opacity: 1;
+}
+
+.mos-motion-sheet-present__panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 100%;
+  transform: translateY(110%);
+  transition: transform var(--motion-sheet-duration) var(--motion-sheet-easing);
+}
+
+.mos-motion-sheet-present.is-open .mos-motion-sheet-present__panel {
+  transform: translateY(0);
+}
+
+.mos-motion-sheet-present__panel .mos-bindsheet {
+  width: 100% !important;
+  max-width: 370px;
+  margin: 0 auto;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* 7. toast-slide */
+.mos-motion-toast-slide-slot {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.mos-motion-toast-slide {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity var(--motion-toast-enter-duration) ease,
+    transform var(--motion-toast-enter-duration) var(--motion-toast-enter-easing);
+}
+
+.mos-motion-toast-slide.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mos-motion-toast-slide.is-out {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition-duration: var(--motion-toast-exit-duration);
+}
+
+/* 8. stagger-enter */
+.mos-motion-stagger-enter .mos-list {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.mos-motion-stagger-enter.is-in .mos-list {
+  animation: mos-motion-stagger-item var(--motion-stagger-item-duration) var(--motion-stagger-item-easing)
+    forwards;
+}
+
+.mos-motion-stagger-enter.is-in .mos-list:nth-child(1) {
+  animation-delay: 0ms;
+}
+.mos-motion-stagger-enter.is-in .mos-list:nth-child(2) {
+  animation-delay: var(--motion-stagger-interval);
+}
+.mos-motion-stagger-enter.is-in .mos-list:nth-child(3) {
+  animation-delay: calc(var(--motion-stagger-interval) * 2);
+}
+.mos-motion-stagger-enter.is-in .mos-list:nth-child(4) {
+  animation-delay: calc(var(--motion-stagger-interval) * 3);
+}
+
+@keyframes mos-motion-stagger-item {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 9. fade-through */
+.mos-motion-fade-through {
+  position: relative;
+  width: 100%;
+  min-height: 72px;
+}
+
+.mos-motion-fade-through__item {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--motion-fade-through-duration) ease,
+    transform var(--motion-fade-through-duration) ease;
+  pointer-events: none;
+}
+
+.mos-motion-fade-through__item.is-active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.mos-motion-fade-through__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mos-motion-fade-through__tabs .mos-fliter {
+  transition:
+    background-color var(--motion-fade-through-duration) ease,
+    color var(--motion-fade-through-duration) ease,
+    border-color var(--motion-fade-through-duration) ease,
+    transform 160ms var(--motion-control-snap-easing);
+}
+
+/* 10. layout-morph */
+.mos-motion-layout-morph {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-3);
+  background: var(--comp-listcard);
+}
+
+.mos-motion-layout-morph__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--font-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mos-motion-layout-morph__chevron {
+  transition: transform var(--motion-layout-morph-duration) var(--motion-layout-morph-easing);
+}
+
+.mos-motion-layout-morph.is-open .mos-motion-layout-morph__chevron {
+  transform: rotate(180deg);
+}
+
+.mos-motion-layout-morph__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-layout-morph-duration) var(--motion-layout-morph-easing);
+}
+
+.mos-motion-layout-morph.is-open .mos-motion-layout-morph__panel {
+  grid-template-rows: 1fr;
+}
+
+.mos-motion-layout-morph__panel > div {
+  overflow: hidden;
+}
+
+.mos-motion-layout-morph__panel p {
+  margin: 0;
+  padding: 0 14px 14px;
+  color: var(--font-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mos-motion-layout-morph__tick {
+  font-variant-numeric: tabular-nums;
+  transition: transform 180ms var(--motion-control-snap-easing);
+}
+
+.mos-motion-layout-morph__tick.is-tick {
+  animation: mos-motion-layout-tick var(--motion-layout-tick-duration) var(--motion-control-snap-easing);
+}
+
+@keyframes mos-motion-layout-tick {
+  0% {
+    transform: translateY(8px);
+    opacity: 0.35;
+  }
+  60% {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mos-motion-press-snappy,
+  .mos-motion-press-fade,
+  .mos-motion-press-fade-dim,
+  .mos-motion-control-snap.mos-switch .mos-switch__knob,
+  .mos-motion-control-snap.mos-check,
+  .mos-motion-control-snap.mos-check svg,
+  .mos-motion-overlay-enter__scrim,
+  .mos-motion-overlay-enter__content,
+  .mos-motion-sheet-present__scrim,
+  .mos-motion-sheet-present__panel,
+  .mos-motion-toast-slide,
+  .mos-motion-layout-morph__panel,
+  .mos-motion-layout-morph__chevron,
+  .mos-motion-fade-through__item,
+  .mos-motion-fade-through__tabs .mos-fliter {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+
+  .mos-motion-stagger-enter.is-in .mos-list,
+  .mos-motion-layout-morph__tick.is-tick,
+  .mos-motion-feedback-shake {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* —— Component defaults (auto-applied via TSX class names) —— */
+
+@keyframes mos-motion-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mos-motion-sheet-in {
+  from { transform: translateY(24px); opacity: 0.85; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes mos-motion-toast-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mos-motion-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mos-motion-soft-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Leaf components wearing package class names: mount only, keep layout/hit-testing */
+.mos-dialog.mos-motion-overlay-enter,
+.mos-mask.mos-motion-overlay-enter,
+.mos-menubg.mos-motion-overlay-enter,
+.mos-bindsheet.mos-motion-sheet-present {
+  position: relative;
+  inset: auto;
+  pointer-events: auto;
+  display: revert;
+  place-items: unset;
+  align-items: unset;
+  justify-content: unset;
+}
+
+.mos-dialog.mos-motion-overlay-enter {
+  display: flex;
+  animation: mos-motion-dialog-in var(--motion-overlay-content-duration) var(--motion-overlay-content-easing) both;
+}
+
+.mos-bindsheet.mos-motion-sheet-present {
+  display: block;
+  animation: mos-motion-sheet-in var(--motion-sheet-duration) var(--motion-sheet-easing) both;
+}
+
+.mos-mask.mos-motion-overlay-enter {
+  position: relative;
+  inset: auto;
+  animation: mos-motion-scrim-in var(--motion-overlay-scrim-duration) ease both;
+  pointer-events: auto;
+}
+
+.mos-toast.mos-motion-toast-slide {
+  opacity: 1;
+  transform: none;
+  animation: mos-motion-toast-in var(--motion-toast-enter-duration) var(--motion-toast-enter-easing) both;
+}
+
+.mos-empty.mos-motion-fade-through,
+.mos-menubg.mos-motion-overlay-enter {
+  animation: mos-motion-soft-in var(--motion-fade-through-duration) ease both;
+}
+
+
+/* Host already animates; suppress leaf remount animation inside host slots */
+.mos-motion-overlay-enter__content .mos-dialog.mos-motion-overlay-enter,
+.mos-motion-sheet-present__panel .mos-bindsheet.mos-motion-sheet-present {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+/* Press surfaces beyond button */
+.mos-fliter.mos-motion-press-fade,
+.mos-menu.mos-motion-press-fade,
+.mos-navitem.mos-motion-press-fade,
+.mos-list.mos-motion-press-fade,
+.mos-listright__action.mos-motion-press-fade,
+.mos-navgroup__fab.mos-motion-press-snappy {
+  transition:
+    transform var(--motion-press-snappy-duration) var(--motion-press-snappy-easing),
+    opacity var(--motion-press-fade-duration) ease,
+    background-color var(--motion-fade-through-duration) ease,
+    color var(--motion-fade-through-duration) ease,
+    border-color var(--motion-fade-through-duration) ease,
+    filter var(--motion-press-snappy-duration) ease;
+}
+
+.mos-fliter.mos-motion-press-fade:active,
+.mos-menu.mos-motion-press-fade:active,
+.mos-navitem.mos-motion-press-fade:active:not(:disabled),
+.mos-listright__action.mos-motion-press-fade:active {
+  opacity: var(--motion-press-fade-opacity);
+}
+
+.mos-navgroup__fab.mos-motion-press-snappy:active {
+  transform: scale(var(--motion-press-snappy-scale));
+}
+
+/* Carousel indicator morph */
+.mos-dots i,
+.mos-bars i,
+.mos-progress i span {
+  transition:
+    background-color var(--motion-fade-through-duration) ease,
+    transform var(--motion-fade-through-duration) ease,
+    width var(--motion-layout-morph-duration) var(--motion-layout-morph-easing);
+}
+
+/* Menu group body stagger when open */
+.mos-menugroup.is-open .mos-menugroup__body {
+  display: flex;
+  flex-direction: column;
+}
+.mos-menugroup.is-open .mos-menugroup__body .mos-menu {
+  animation: mos-motion-stagger-item var(--motion-stagger-item-duration) var(--motion-stagger-item-easing) both;
+}
+.mos-menugroup.is-open .mos-menugroup__body .mos-menu:nth-child(1) { animation-delay: 0ms; }
+.mos-menugroup.is-open .mos-menugroup__body .mos-menu:nth-child(2) { animation-delay: var(--motion-stagger-interval); }
+.mos-menugroup.is-open .mos-menugroup__body .mos-menu:nth-child(3) { animation-delay: calc(var(--motion-stagger-interval) * 2); }
+.mos-menugroup.is-open .mos-menugroup__body .mos-menu:nth-child(4) { animation-delay: calc(var(--motion-stagger-interval) * 3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mos-dialog.mos-motion-overlay-enter,
+  .mos-bindsheet.mos-motion-sheet-present,
+  .mos-toast.mos-motion-toast-slide,
+  .mos-mask.mos-motion-overlay-enter,
+  .mos-empty.mos-motion-fade-through,
+  .mos-menubg.mos-motion-overlay-enter,
+  .mos-menugroup.is-open .mos-menugroup__body .mos-menu {
+    animation: none !important;
+  }
+}
+
+.mos-iconbtn.mos-motion-press-snappy,
+.mos-trailing.mos-motion-press-fade,
+.mos-capsule__tab.mos-motion-press-fade {
+  transition:
+    transform var(--motion-press-snappy-duration) var(--motion-press-snappy-easing),
+    opacity var(--motion-press-fade-duration) ease;
+}
+.mos-iconbtn.mos-motion-press-snappy:active {
+  transform: scale(var(--motion-press-snappy-scale));
+}
+.mos-trailing.mos-motion-press-fade:active,
+.mos-capsule__tab.mos-motion-press-fade:active {
+  opacity: var(--motion-press-fade-opacity);
+}

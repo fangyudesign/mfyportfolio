@@ -1,0 +1,20 @@
+{
+  "timezone": "Asia/Shanghai",
+  "rule": "one-version-per-china-day",
+  "versions": [
+    {
+      "date": "2026-12-01",
+      "label": "2026.12.01",
+      "digest": "deb0f41df8a5da80",
+      "recordedAt": "2026-12-01T16:50:44+08:00",
+      "summary": "首次记入当前规范",
+      "href": "../../versions/2026-12-01/index.html#/language",
+      "sources": {
+        "js/content.js": "aaa2e83c5aff22fb",
+        "css/styles.css": "59dea7272936a1f8",
+        "js/main.js": "d992fea77a826a3e",
+        "index.html": "d65b3a6f24056146"
+      }
+    }
+  ]
+}

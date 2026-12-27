@@ -1,0 +1,90 @@
+{
+  "timezone": "Asia/Shanghai",
+  "rule": "one-version-per-china-day",
+  "versions": [
+    {
+      "date": "2026-12-11",
+      "label": "2026.12.11",
+      "digest": "b69d8e6db75559a2",
+      "recordedAt": "2026-12-11T12:07:52+08:00",
+      "summary": "更新了规范正文、页面行为、页面结构",
+      "href": "../../versions/2026-12-11/index.html#/language",
+      "sources": {
+        "js/content.js": "2ed176dbe8d732cc",
+        "css/styles.css": "de7a600c52601462",
+        "js/main.js": "4d92a9dbb540897d",
+        "index.html": "6c4614f36e7d9469"
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "label": "2026.12.07",
+      "digest": "d3b93f79d269abf9",
+      "recordedAt": "2026-12-07T22:33:21+08:00",
+      "summary": "更新了规范正文、样式、页面行为、页面结构",
+      "href": "../../versions/2026-12-07/index.html#/language",
+      "sources": {
+        "js/content.js": "f3427d17ab1991b5",
+        "css/styles.css": "de7a600c52601462",
+        "js/main.js": "4a0e22b06aee87fd",
+        "index.html": "fbec484876b6c171"
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "label": "2026.12.06",
+      "digest": "37f5dd67a57e5df4",
+      "recordedAt": "2026-12-06T15:47:44+08:00",
+      "summary": "更新了规范正文、页面行为、页面结构",
+      "href": "../../versions/2026-12-06/index.html#/language",
+      "sources": {
+        "js/content.js": "cad0ea26d8f78832",
+        "css/styles.css": "59dea7272936a1f8",
+        "js/main.js": "db7d92884139a27f",
+        "index.html": "792263fbb6eb0314"
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "label": "2026.12.04",
+      "digest": "fd360ae548579fd9",
+      "recordedAt": "2026-12-04T16:38:19+08:00",
+      "summary": "更新了规范正文、页面行为、页面结构",
+      "href": "../../versions/2026-12-04/index.html#/language",
+      "sources": {
+        "js/content.js": "cc18ce609ac41e89",
+        "css/styles.css": "59dea7272936a1f8",
+        "js/main.js": "8e31daf3bd86b6c8",
+        "index.html": "a9c13033d6412a85"
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "label": "2026.12.02",
+      "digest": "e13e78568fd9925e",
+      "recordedAt": "2026-12-02T22:09:13+08:00",
+      "summary": "更新了规范正文",
+      "href": "../../versions/2026-12-02/index.html#/language",
+      "sources": {
+        "js/content.js": "c6778e5885bd5bc5",
+        "css/styles.css": "59dea7272936a1f8",
+        "js/main.js": "d992fea77a826a3e",
+        "index.html": "d65b3a6f24056146"
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "label": "2026.12.01",
+      "digest": "deb0f41df8a5da80",
+      "recordedAt": "2026-12-01T16:50:44+08:00",
+      "summary": "首次记入当前规范",
+      "href": "../../versions/2026-12-01/index.html#/language",
+      "sources": {
+        "js/content.js": "aaa2e83c5aff22fb",
+        "css/styles.css": "59dea7272936a1f8",
+        "js/main.js": "d992fea77a826a3e",
+        "index.html": "d65b3a6f24056146"
+      }
+    }
+  ]
+}

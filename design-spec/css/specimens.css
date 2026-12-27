@@ -1,0 +1,199 @@
+.mos-stage {
+  --brand: #d549d5;
+  --container-100: #fffaf3;
+  --container-80: rgba(255, 250, 243, 0.8);
+  --container-60: rgba(255, 250, 243, 0.6);
+  --container-40: rgba(255, 250, 243, 0.4);
+  --container-20: rgba(255, 250, 243, 0.2);
+  --container-5: rgba(255, 250, 243, 0.05);
+  --primary-100: #181614;
+  --primary-80: rgba(24, 22, 20, 0.8);
+  --primary-60: rgba(24, 22, 20, 0.6);
+  --primary-40: rgba(24, 22, 20, 0.4);
+  --primary-20: rgba(24, 22, 20, 0.2);
+  --primary-5: rgba(24, 22, 20, 0.05);
+  --on-primary-100: #fffaf3;
+  --on-primary-80: rgba(255, 250, 243, 0.8);
+  --on-primary-60: rgba(255, 250, 243, 0.6);
+  --on-primary-40: rgba(255, 250, 243, 0.4);
+  --on-primary-20: rgba(255, 250, 243, 0.2);
+  --on-primary-5: rgba(255, 250, 243, 0.05);
+  --white: #ffffff;
+  --black: #000000;
+  --red: #ff3a3a;
+  --green: #40c8ae;
+  --yellow: #ffd900;
+  --blue: #40a6ff;
+  --orange: #f7873c;
+  --font-primary: var(--primary-100);
+  --font-secondary: var(--primary-80);
+  --font-tertiary: var(--primary-60);
+  --font-fourth: var(--primary-40);
+  --font-emphasize: var(--brand);
+  --font-on-primary: var(--on-primary-100);
+  --icon-primary: var(--primary-100);
+  --icon-secondary: var(--primary-80);
+  --icon-tertiary: var(--primary-60);
+  --icon-fourth: var(--primary-40);
+  --icon-emphasize: var(--brand);
+  --icon-on-primary: var(--on-primary-100);
+  --bg-primary: var(--container-100);
+  --bg-secondary: var(--container-60);
+  --bg-fourth: var(--container-20);
+  --comp-bg-primary: var(--container-60);
+  --comp-bg-secondary: var(--container-40);
+  --comp-bg-tertiary: var(--container-5);
+  --comp-bg-emphasize: var(--brand);
+  --divider: var(--primary-40);
+  --comp-listcard: var(--white);
+  --carousel: var(--primary-20);
+  --alert: var(--red);
+  --success: var(--green);
+  --warning: var(--orange);
+  --mask: rgba(24, 22, 20, 0.4);
+  --pressed: var(--container-20);
+  --artboard: #e4dcd3;
+  --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --shadow-float: 0 8px 24px rgba(24, 22, 20, 0.12);
+  --radius-0: 0px;
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 16px;
+  --radius-5: 20px;
+  --radius-6: 24px;
+  --radius-7: 999px;
+  --display-m: 32px;
+  --title-l: 24px;
+  --title-s: 16px;
+  --body-m: 14px;
+  --body-s: 12px;
+  margin-top: 8px;
+  color: var(--font-primary);
+  font-family: "OPPO Sans 4.0", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+}
+
+.specimen-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 148px;
+  padding: 28px 16px;
+  border-radius: 16px;
+  background: transparent;
+  overflow: auto;
+}
+
+.specimen-scale {
+  flex: none;
+}
+
+.specimen-frame [data-live] {
+  transform-origin: top left;
+}
+
+.specimen-frame--tall {
+  align-items: flex-start;
+  max-height: 1200px;
+}
+
+.specimen-axes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: 16px;
+}
+
+.specimen-axes fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.specimen-axes legend {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.specimen-chip {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(24, 22, 20, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fade-through-duration, 200ms) ease,
+    color var(--motion-fade-through-duration, 200ms) ease,
+    border-color var(--motion-fade-through-duration, 200ms) ease,
+    opacity var(--motion-press-fade-duration, 100ms) ease,
+    transform var(--motion-press-snappy-duration, 120ms) var(--motion-press-snappy-easing, cubic-bezier(0.2, 0.9, 0.3, 1.2));
+}
+
+.specimen-chip:active {
+  opacity: var(--motion-press-fade-opacity, 0.72);
+  transform: scale(0.96);
+}
+
+.specimen-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: #d549d5;
+  color: #fffaf3;
+}
+
+.specimen-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.specimen-mask {
+  position: relative;
+  width: 280px;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-primary);
+}
+
+.specimen-mask__copy {
+  padding: 28px 20px;
+}
+
+.specimen-mask__copy p {
+  margin: 0 0 16px;
+  color: var(--font-secondary);
+  font-size: 14px;
+}
+
+.specimen-mask .mos-mask {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.specimen-frame .mos-dots.mos-motion-fade-through,
+.specimen-frame .mos-bars.mos-motion-fade-through,
+.specimen-frame .mos-progress.mos-motion-fade-through {
+  width: auto;
+  min-height: 0;
+}
+
+.content .mos-stage h2 {
+  letter-spacing: 0;
+  scroll-margin-top: 0;
+}
+
+.content .mos-stage p {
+  max-width: none;
+}

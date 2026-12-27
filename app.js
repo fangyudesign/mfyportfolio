@@ -10,7 +10,7 @@ const story = document.querySelector("#story");
 const tabs = document.querySelector("#tabs");
 const jumpTabs = document.querySelector("#jump-tabs");
 const MONEY_OS_JUMPS = [
-  { label: "设计规范网站", href: "http://127.0.0.1:8767/index.html#/language" },
+  { label: "设计规范网站", href: "design-spec/index.html#/language" },
   { label: "可交互demo", href: "http://127.0.0.1:6006/" },
   { label: "github代码仓", href: "https://github.com/mengf3569-debug/MoneyOS" }
 ];
