@@ -786,7 +786,7 @@ function assetUrl(path) {
   const preview = state.uploads.get(`preview:${path}`);
   if (preview) return preview;
   if (path.includes("?")) return path;
-  return `${path}?v=45`;
+  return `${path}?v=46`;
 }
 
 function moveChapter(index, delta) {

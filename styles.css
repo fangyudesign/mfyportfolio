@@ -971,8 +971,9 @@ body.is-editing main {
 
   .tabs {
     --tab-h: 34px;
-    max-width: calc(100vw - 132px);
-    grid-auto-columns: minmax(0, max-content);
+    width: min(100%, calc(100vw - 108px));
+    max-width: calc(100vw - 108px);
+    grid-auto-columns: minmax(5.4em, 1fr);
   }
 
   .flip-box-trigger,
