@@ -331,6 +331,19 @@ body.is-bleed .board-video {
   width: 100%;
 }
 
+.board-slices {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.board-slice {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #05080a;
+}
+
 .board-hotspot {
   position: absolute;
   display: block;

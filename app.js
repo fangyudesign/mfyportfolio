@@ -184,6 +184,9 @@ function isBleed() {
 }
 
 const GALLERY_BOARD_SIZE = { width: 3840, height: 34126 };
+const GALLERY_INTRO_SOURCE = "boards/gallery-agent-intro.png";
+const GALLERY_INTRO_SLICE_HEIGHT = 2048;
+const GALLERY_INTRO_SLICE_COUNT = 17;
 const GALLERY_VIDEO_OVERLAYS = [
   {
     src: "boards/gallery-xiutu-loading.mp4",
@@ -211,16 +214,93 @@ const GALLERY_VIDEO_OVERLAYS = [
   }
 ];
 
+function usesGalleryIntroSlices(chapter) {
+  return (
+    currentProject()?.id === "gallery-agent" &&
+    chapter?.image === GALLERY_INTRO_SOURCE &&
+    !state.uploads.has(GALLERY_INTRO_SOURCE)
+  );
+}
+
+function galleryIntroSlicePath(index) {
+  return `boards/gallery-agent-intro/${String(index).padStart(2, "0")}.png`;
+}
+
+function galleryIntroSliceSize(index) {
+  const top = index * GALLERY_INTRO_SLICE_HEIGHT;
+  return {
+    width: GALLERY_BOARD_SIZE.width,
+    height: Math.min(GALLERY_INTRO_SLICE_HEIGHT, GALLERY_BOARD_SIZE.height - top)
+  };
+}
+
+function loadGalleryIntroSlice(img) {
+  if (img.getAttribute("src") || !img.dataset.src) return;
+  img.src = img.dataset.src;
+}
+
+function mountGalleryIntroSlices(stage, chapter) {
+  const stack = document.createElement("div");
+  stack.className = "board-slices";
+  const deferred = [];
+  for (let index = 0; index < GALLERY_INTRO_SLICE_COUNT; index += 1) {
+    const size = galleryIntroSliceSize(index);
+    const img = document.createElement("img");
+    img.className = "board-slice";
+    img.alt = index === 0 ? chapter.title || "" : "";
+    img.width = size.width;
+    img.height = size.height;
+    img.decoding = "async";
+    const src = assetUrl(galleryIntroSlicePath(index));
+    if (index < 2) {
+      img.src = src;
+      img.loading = "eager";
+      if (index === 0) img.fetchPriority = "high";
+    } else {
+      img.dataset.src = src;
+      img.loading = "lazy";
+      deferred.push(img);
+    }
+    stack.append(img);
+  }
+  stage.append(stack);
+
+  const loadNearby = () => {
+    const margin = Math.max(window.innerHeight * 1.5, 1200);
+    for (const img of deferred) {
+      if (img.getAttribute("src")) continue;
+      const rect = img.getBoundingClientRect();
+      if (rect.bottom > -margin && rect.top < window.innerHeight + margin) {
+        loadGalleryIntroSlice(img);
+      }
+    }
+  };
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        loadGalleryIntroSlice(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "150% 0px", threshold: 0.01 });
+    deferred.forEach((img) => observer.observe(img));
+  } else {
+    loadNearby();
+    window.addEventListener("scroll", loadNearby, { passive: true });
+  }
+}
+
 function createGalleryVideoOverlay(spec) {
   const video = document.createElement("video");
   video.className = "board-hotspot";
-  video.src = assetUrl(spec.src);
+  video.dataset.src = assetUrl(spec.src);
   video.muted = true;
   video.defaultMuted = true;
   video.loop = true;
   video.playsInline = true;
-  video.autoplay = true;
-  video.preload = "auto";
+  video.autoplay = false;
+  video.preload = "none";
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
   video.setAttribute("aria-label", spec.label);
@@ -229,6 +309,12 @@ function createGalleryVideoOverlay(spec) {
   video.style.width = `${(spec.width / GALLERY_BOARD_SIZE.width) * 100}%`;
   video.style.height = `${(spec.height / GALLERY_BOARD_SIZE.height) * 100}%`;
   return video;
+}
+
+function ensureGalleryVideoSrc(video) {
+  if (video.getAttribute("src") || !video.dataset.src) return;
+  video.preload = "auto";
+  video.src = video.dataset.src;
 }
 
 function mountGalleryVideoOverlays(stage, chapter) {
@@ -243,9 +329,13 @@ function mountGalleryVideoOverlays(stage, chapter) {
   const playVisible = () => {
     for (const video of videos) {
       const rect = video.getBoundingClientRect();
-      const visible = rect.bottom > 0 && rect.top < window.innerHeight;
-      if (visible) video.play().catch(() => {});
-      else video.pause();
+      const visible = rect.bottom > -240 && rect.top < window.innerHeight + 240;
+      if (visible) {
+        ensureGalleryVideoSrc(video);
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
     }
   };
 
@@ -253,10 +343,14 @@ function mountGalleryVideoOverlays(stage, chapter) {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const video = entry.target;
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
+        if (entry.isIntersecting) {
+          ensureGalleryVideoSrc(video);
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
       }
-    }, { threshold: 0.2 });
+    }, { rootMargin: "400px 0px", threshold: 0.01 });
     videos.forEach((video) => observer.observe(video));
   } else {
     playVisible();
@@ -570,7 +664,9 @@ function render() {
     } else if (chapter.image) {
       const stage = document.createElement("div");
       stage.className = "board-stage";
-      if (state.editing || isBleed()) {
+      if (usesGalleryIntroSlices(chapter)) {
+        mountGalleryIntroSlices(stage, chapter);
+      } else if (state.editing || isBleed()) {
         const img = document.createElement("img");
         img.src = assetUrl(chapter.image);
         img.alt = chapter.title || "";
@@ -786,7 +882,7 @@ function assetUrl(path) {
   const preview = state.uploads.get(`preview:${path}`);
   if (preview) return preview;
   if (path.includes("?")) return path;
-  return `${path}?v=46`;
+  return `${path}?v=47`;
 }
 
 function moveChapter(index, delta) {
