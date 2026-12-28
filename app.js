@@ -112,7 +112,7 @@ function normalizeContent(raw) {
             num: "01",
             title: "个人简介",
             note: "作品集首页",
-            image: "boards/about-profile.png",
+            image: "boards/about-profile.webp",
             video: "",
             link: "",
             linkLabel: "",
@@ -223,7 +223,7 @@ function usesGalleryIntroSlices(chapter) {
 }
 
 function galleryIntroSlicePath(index) {
-  return `boards/gallery-agent-intro/${String(index).padStart(2, "0")}.png`;
+  return `boards/gallery-agent-intro/${String(index).padStart(2, "0")}.webp`;
 }
 
 function galleryIntroSliceSize(index) {
@@ -252,10 +252,10 @@ function mountGalleryIntroSlices(stage, chapter) {
     img.height = size.height;
     img.decoding = "async";
     const src = assetUrl(galleryIntroSlicePath(index));
-    if (index < 2) {
+    if (index < 1) {
       img.src = src;
       img.loading = "eager";
-      if (index === 0) img.fetchPriority = "high";
+      img.fetchPriority = "high";
     } else {
       img.dataset.src = src;
       img.loading = "lazy";
@@ -283,7 +283,7 @@ function mountGalleryIntroSlices(stage, chapter) {
         loadGalleryIntroSlice(entry.target);
         observer.unobserve(entry.target);
       }
-    }, { rootMargin: "150% 0px", threshold: 0.01 });
+    }, { rootMargin: "80% 0px", threshold: 0.01 });
     deferred.forEach((img) => observer.observe(img));
   } else {
     loadNearby();
@@ -373,7 +373,9 @@ function renderAboutSlide(chapter) {
 
   const img = document.createElement("img");
   img.className = "about-board";
-  img.src = assetUrl(chapter.image || "boards/about-profile.png");
+  img.src = assetUrl(chapter.image || "boards/about-profile.webp");
+  img.decoding = "async";
+  img.fetchPriority = "high";
   img.alt = "孟芳羽，组件系统/C端产品设计。教育背景：2018.9~2023.12，爱丁堡大学硕士插画，天津大学学士动画。工作经历：2024.3至今，华为 AI设计系统设计师，华为 图库编辑AI产品设计师。出生年月 2000.8，联系方式 15961643608。";
   slide.append(img);
 
@@ -464,8 +466,8 @@ function migrateAboutBoard(content) {
   const about = content?.projects?.find((project) => project.id === "about");
   const chapter = about?.chapters?.[0];
   if (!chapter) return;
-  if (!chapter.image || chapter.image === "boards/01.png") {
-    chapter.image = "boards/about-profile.png";
+  if (!chapter.image || chapter.image === "boards/01.png" || chapter.image === "boards/about-profile.png") {
+    chapter.image = "boards/about-profile.webp";
   }
 }
 
@@ -652,6 +654,9 @@ function render() {
         const img = document.createElement("img");
         img.src = assetUrl(chapter.image);
         img.alt = chapter.title || "";
+        img.decoding = "async";
+        img.loading = index === 0 ? "eager" : "lazy";
+        if (index === 0) img.fetchPriority = "high";
         stage.append(img);
       } else {
         const opener = document.createElement("button");
@@ -661,6 +666,9 @@ function render() {
         const img = document.createElement("img");
         img.src = assetUrl(chapter.image);
         img.alt = "";
+        img.decoding = "async";
+        img.loading = index === 0 ? "eager" : "lazy";
+        if (index === 0) img.fetchPriority = "high";
         opener.append(img);
         opener.addEventListener("click", () => openZoom(img, `${chapter.num} ${chapter.title}`));
         stage.append(opener);
@@ -858,13 +866,24 @@ async function assignUpload(chapter, kind, file) {
   saveDraft();
 }
 
+function lightweightPath(path) {
+  if (!path || /^(blob:|data:|https?:)/i.test(path)) return path;
+  if (path === "boards/about-profile.png") return "boards/about-profile.webp";
+  const board = path.match(/^boards\/(0[2-9]|1[0-3])\.png$/);
+  if (board) return `boards/${board[1]}.webp`;
+  const slice = path.match(/^boards\/gallery-agent-intro\/(\d{2})\.png$/);
+  if (slice) return `boards/gallery-agent-intro/${slice[1]}.webp`;
+  return path;
+}
+
 function assetUrl(path) {
   if (!path) return "";
   if (/^(blob:|data:|https?:)/i.test(path)) return path;
   const preview = state.uploads.get(`preview:${path}`);
   if (preview) return preview;
-  if (path.includes("?")) return path;
-  return `${path}?v=48`;
+  const resolved = lightweightPath(path);
+  if (resolved.includes("?")) return resolved;
+  return `${resolved}?v=49`;
 }
 
 function moveChapter(index, delta) {
