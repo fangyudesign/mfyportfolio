@@ -112,7 +112,7 @@ function normalizeContent(raw) {
             num: "01",
             title: "个人简介",
             note: "作品集首页",
-            image: "boards/01.png",
+            image: "boards/about-profile.png",
             video: "",
             link: "",
             linkLabel: "",
@@ -371,39 +371,11 @@ function renderAboutSlide(chapter) {
   slide.className = "about-slide";
   slide.setAttribute("aria-label", chapter.title || "个人简介");
 
-  slide.innerHTML = `
-    <div class="about-stage">
-      <img class="about-wave" src="assets/about/hero-wave.svg" alt="" aria-hidden="true" />
-      <img class="about-portrait" src="assets/about/portrait-blob.png" alt="" aria-hidden="true" />
-      <div class="about-copy">
-        <div class="about-block about-name-block">
-          <h1 class="about-name">孟芳羽</h1>
-          <p class="about-role">组件系统/C端产品设计</p>
-        </div>
-        <div class="about-block about-contact-block">
-          <p>出生年月：2000.8</p>
-          <p>联系方式：15961643608</p>
-        </div>
-        <div class="about-block about-work-block">
-          <p class="about-heading">工作经历</p>
-          <p class="about-sub">2018.9~2023.6</p>
-          <p>华为 AI设计系统设计师</p>
-          <p>华为 图库编辑AI产品设计师</p>
-        </div>
-        <div class="about-block about-edu-block">
-          <p class="about-heading">教育背景</p>
-          <p class="about-sub">2018.9~2023.12</p>
-          <p>爱丁堡大学·硕士·插画</p>
-          <p>天津大学·学士·动画</p>
-        </div>
-        <img class="about-wordmark" src="assets/about/portfolio-word.png" alt="Portfolio" />
-      </div>
-      <div class="about-illusts" aria-hidden="true">
-        <img class="about-illust about-illust-yellow" src="assets/about/illust-yellow.png" alt="" />
-        <img class="about-illust about-illust-purple" src="assets/about/illust-purple.png" alt="" />
-      </div>
-    </div>
-  `;
+  const img = document.createElement("img");
+  img.className = "about-board";
+  img.src = assetUrl(chapter.image || "boards/about-profile.png");
+  img.alt = "孟芳羽，组件系统/C端产品设计。教育背景：2018.9~2023.12，爱丁堡大学硕士插画，天津大学学士动画。工作经历：2024.3至今，华为 AI设计系统设计师，华为 图库编辑AI产品设计师。出生年月 2000.8，联系方式 15961643608。";
+  slide.append(img);
 
   section.append(slide);
   return section;
@@ -488,6 +460,15 @@ function fillMissingMedia(content, published) {
   }
 }
 
+function migrateAboutBoard(content) {
+  const about = content?.projects?.find((project) => project.id === "about");
+  const chapter = about?.chapters?.[0];
+  if (!chapter) return;
+  if (!chapter.image || chapter.image === "boards/01.png") {
+    chapter.image = "boards/about-profile.png";
+  }
+}
+
 async function loadContent() {
   const draft = loadDraft();
   let published = null;
@@ -505,6 +486,7 @@ async function loadContent() {
     if (!published) throw new Error("无法读取 content.json");
     state.content = published;
   }
+  migrateAboutBoard(state.content);
 
   const wanted = readProjectParam() || draft?.projectId || state.content.projects[0].id;
   const project = state.content.projects.find((item) => item.id === wanted) || state.content.projects[0];
@@ -882,7 +864,7 @@ function assetUrl(path) {
   const preview = state.uploads.get(`preview:${path}`);
   if (preview) return preview;
   if (path.includes("?")) return path;
-  return `${path}?v=47`;
+  return `${path}?v=48`;
 }
 
 function moveChapter(index, delta) {
